@@ -19,38 +19,11 @@ function shift(value, days) {
 }
 const minutes = (value) => Number(value.slice(0,2))*60 + Number(value.slice(3));
 const clock = (value) => pad(Math.floor(value/60)) + ':' + pad(value%60);
-const originalExamples = [
-  [0,'08:30','09:15','class','Grade 8 Math · Linear Functions','Grade 8 · Class 2','Introduce linear functions with a real-world pricing problem and guided practice.'],
-  [0,'10:00','10:45','plan','Linear Functions · Practice Design','','Prepare core and extension questions with sample graphs.'],
-  [0,'14:00','14:45','meeting','Math Department Meeting','Staff Room','Discuss next week’s teaching schedule.'],
-  [1,'09:00','09:45','class','Grade 8 Math · Graphing Functions','Grade 8 · Class 1',''],
-  [1,'13:30','14:15','other','Mark In-Class Practice','',''],
-  [-1,'10:30','11:15','class','Grade 8 Math · Introduction to Functions','',''],
-  [-2,'14:00','14:50','plan','Organize This Week’s Materials','','Collect worked examples and practice exercises.'],
-  [4,'10:00','10:45','class','Grade 8 Math · In-Class Practice','',''],
-  [6,'15:00','15:40','meeting','Curriculum Progress Discussion','',''],
-  [8,'13:00','13:45','plan','Prepare Unit Review','','Collect common errors and draft a review outline.'],
-  [12,'09:00','09:45','class','Grade 8 Math · Unit Review','',''],
-  [15,'14:00','14:45','other','Organize Assignment Feedback','','']
-];
-const [offset,start,end,type,title,place,notes] = originalExamples[0];
-const lessonExample = {id:'demo-0',date:shift(today,offset),start,end,type,title,place,notes,done:false};
-let events = [lessonExample];
+let events = [];
 try {
   const stored = JSON.parse(localStorage.getItem(key));
   if (Array.isArray(stored)) {
-    const originalDate = stored.find(event => event.id === lessonExample.id)?.date;
-    events = stored.filter(event => {
-      const match = /^demo-(\d+)$/.exec(event.id);
-      const index = match ? Number(match[1]) : 0;
-      const example = originalExamples[index];
-      if (index === 0 || !example) return true;
-      const [dayOffset, start, end, type, title, place, notes] = example;
-      const sameContent = !event.done && event.start === start && event.end === end &&
-        event.type === type && event.title === title && event.place === place && event.notes === notes;
-      const sameDate = !originalDate || event.date === shift(originalDate,dayOffset);
-      return !(sameContent && sameDate);
-    });
+    events = stored.filter(event => !/^demo-(?:[0-9]|1[01])$/.test(event.id));
     if (events.length !== stored.length) localStorage.setItem(key, JSON.stringify(events));
   }
 } catch {}

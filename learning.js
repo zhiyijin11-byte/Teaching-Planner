@@ -4,20 +4,13 @@ const learningForm = $('#learning-form');
 const learningField = (name) => learningForm.elements.namedItem(name);
 const progressLabels = {planned:'Planned',covered:'Covered',review:'Needs review'};
 const scopeLabels = {class:'Whole Class',individual:'Individual'};
-let learningRecords = [{
-  id:'demo-feedback',
-  topic:'Interpreting slope',
-  scope:'class',
-  group:'Grade 8 · Class 2',
-  date:today,
-  progress:'covered',
-  lesson:'demo-0',
-  feedback:'Most learners could explain what slope represents in a pricing problem.',
-  next:'Start the next lesson with a quick example of negative slope.'
-}];
+let learningRecords = [];
 try {
   const stored = JSON.parse(localStorage.getItem(learningKey));
-  if (Array.isArray(stored)) learningRecords = stored;
+  if (Array.isArray(stored)) {
+    learningRecords = stored.filter(record => record.id !== 'demo-feedback');
+    if (learningRecords.length !== stored.length) localStorage.setItem(learningKey, JSON.stringify(learningRecords));
+  }
 } catch {}
 let learningFilter = 'all';
 let activeRecord = null;
@@ -106,3 +99,22 @@ board.addEventListener('click', event => {
     openLearning();
   }
 });
+
+$('#clear-local').onclick = () => {
+  if (!events.length && !learningRecords.length) {
+    message('This planner is already empty.');
+    return;
+  }
+  if (!confirm('Clear all events and feedback from this browser? This cannot be undone.')) return;
+  try {
+    localStorage.removeItem(key);
+    localStorage.removeItem(learningKey);
+  } catch {
+    message('Could not clear the planner. Check your browser storage settings.');
+    return;
+  }
+  events = [];
+  learningRecords = [];
+  render();
+  message('Planner cleared on this browser.');
+};
