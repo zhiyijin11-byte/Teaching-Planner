@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="A calendar, daily timeline, lesson planner, and learning tracker for teachers."><title>Teaching Planner</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="learning.js"></script></head>
+<body>
+<aside class="rail"><div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M8 4v6m8-6v6M4 12h16m-12 4h3m2 0h3"/></svg></span><div>Teaching Planner</div></div>
+<nav aria-label="Workspace"><span class="navlabel">Workspace</span><button data-view="month" class="active">Monthly Calendar</button><button data-view="day">Daily Timeline</button><button data-view="plans">Lesson Planning</button><button data-view="learning">Learning &amp; Feedback</button></nav>
+<div class="legend"><span class="navlabel">Event Categories</span><span><i class="dot class"></i>Class</span><span><i class="dot plan"></i>Prep</span><span><i class="dot meeting"></i>Meeting</span><span><i class="dot other"></i>Other</span></div>
+<div class="railfoot"><span class="avatar">TP</span><div>Teacher Workspace<small>Saved in this browser</small></div></div></aside>
+<main><header><div><div class="eyebrow">Teacher workspace</div><h1 id="heading">My Schedule</h1><p id="subtitle">Plan lessons, prep time, and school commitments.</p></div><button class="primary" id="add">＋ New Event</button></header>
+<section class="workspace"><div id="board"></div><aside id="agenda" class="panel"></aside></section><div id="toast" role="status"></div></main>
+<dialog id="editor"><form id="eventform"><div class="formhead"><h2 id="formtitle">New Event</h2><button type="button" id="close" aria-label="Close">×</button></div><label>Title<input name="title" required maxlength="80" placeholder="e.g. Grade 8 Math · Linear Functions"></label><div class="fields"><label>Category<select name="type"><option value="class">Class</option><option value="plan">Prep</option><option value="meeting">Meeting</option><option value="other">Other</option></select></label><label>Date<input type="date" name="date" required></label></div><div class="fields"><label>Start Time<input type="time" name="start" required></label><label>End Time<input type="time" name="end" required></label></div><label>Class or Location<input name="place" maxlength="60" placeholder="e.g. Grade 8 · Class 2"></label><label>Learning Goals, Materials, or Notes<textarea name="notes" rows="3" placeholder="Add lesson goals, activities, and materials"></textarea></label><label class="check"><input type="checkbox" name="done"> Preparation complete</label><div class="actions"><button type="button" id="remove" class="danger" hidden>Delete</button><button class="primary" type="submit">Save Event</button></div></form></dialog>
+<dialog id="learning-editor">
+  <form id="learning-form">
+    <div class="formhead"><h2 id="learning-form-title">New Learning Record</h2><button type="button" data-learning-close aria-label="Close">×</button></div>
+    <label>Learning topic<input name="topic" required maxlength="100" placeholder="e.g. Interpreting slope"></label>
+    <div class="fields">
+      <label>Feedback for<select name="scope"><option value="class">Whole class</option><option value="individual">Individual learner</option></select></label>
+      <label>Date<input type="date" name="date" required></label>
+    </div>
+    <label id="learning-group-label">Class or group<input name="group" required maxlength="80" placeholder="e.g. Grade 8 · Class 2"></label>
+    <label>Progress<select name="progress"><option value="planned">Planned</option><option value="covered">Covered</option><option value="review">Needs review</option></select></label>
+    <label>Related lesson<select name="lesson"></select></label>
+    <label>Feedback<textarea name="feedback" rows="3" maxlength="2000" placeholder="What went well? What needs more practice?"></textarea></label>
+    <label>Next step<textarea name="next" rows="2" maxlength="1000" placeholder="e.g. Revisit negative slopes next lesson"></textarea></label>
+    <div class="actions"><button type="button" class="danger" data-learning-delete hidden>Delete</button><button type="submit" class="primary">Save Record</button></div>
+  </form>
+</dialog>
+</body></html>
