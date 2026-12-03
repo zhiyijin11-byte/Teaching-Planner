@@ -4,7 +4,17 @@ const learningForm = $('#learning-form');
 const learningField = (name) => learningForm.elements.namedItem(name);
 const progressLabels = {planned:'Planned',covered:'Covered',review:'Needs review'};
 const scopeLabels = {class:'Whole Class',individual:'Individual'};
-let learningRecords = [];
+let learningRecords = [{
+  id:'demo-feedback',
+  topic:'Interpreting slope',
+  scope:'class',
+  group:'Grade 8 · Class 2',
+  date:today,
+  progress:'covered',
+  lesson:'demo-0',
+  feedback:'Most learners could explain what slope represents in a pricing problem.',
+  next:'Start the next lesson with a quick example of negative slope.'
+}];
 try {
   const stored = JSON.parse(localStorage.getItem(learningKey));
   if (Array.isArray(stored)) learningRecords = stored;
