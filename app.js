@@ -86,20 +86,23 @@ function lessonView() {
   return '<div class="toolbar"><h2>Classes & Prep</h2></div><div class="plans">'+(entries.map(event => '<button class="entry '+event.type+'" data-id="'+event.id+'"><strong>'+escape(event.title)+'</strong><small>'+event.date+' · '+event.start+' · '+types[event.type]+' · '+(event.done?'Ready':'To prepare')+'</small>'+(event.notes?'<p>'+escape(event.notes)+'</p>':'')+'</button>').join('') || '<p class="empty">No classes or prep events yet.</p>')+'</div>';
 }
 function render() {
-  const title = {month:['My Schedule','Plan lessons, prep time, and school commitments.'],day:['Daily Timeline','See the day at a glance and adjust event times.'],plans:['Lesson Planning','Organize lesson goals, materials, and preparation.'],learning:['Learning & Feedback','Track what you teach and what learners need next.']}[view];
+  const title = {month:['My Schedule','Plan lessons, prep time, and school commitments.'],day:['Daily Timeline','See the day at a glance and adjust event times.'],plans:['Lesson Planning','Organize lesson goals, materials, and preparation.'],learning:['Learning & Feedback','Track what you teach and what learners need next.'],tasks:['To-Do List','Put the most important work first.'],notes:['Notepad','Jot down ideas, reminders, or things to follow up on.']}[view];
   $('#heading').textContent = title[0];
   $('#subtitle').textContent = title[1];
-  $('#add').textContent = view==='learning'?'＋ New Record':view==='plans'?'＋ New Prep Event':'＋ New Event';
+  $('#add').hidden = view==='notes';
+  $('#add').textContent = view==='tasks'?'＋ New Task':view==='learning'?'＋ New Record':view==='plans'?'＋ New Prep Event':'＋ New Event';
   document.querySelectorAll('[data-view]').forEach(button => {
     button.classList.toggle('active',button.dataset.view===view);
     button.setAttribute('aria-pressed',String(button.dataset.view===view));
   });
-  board.parentElement.classList.toggle('learning-workspace',view==='learning');
-  agenda.hidden = view==='learning';
-  if (view==='learning') { renderLearning(); return; }
+  const section = {learning:renderLearning,tasks:renderTasks,notes:renderNotepad}[view];
+  board.parentElement.classList.toggle('learning-workspace',Boolean(section));
+  agenda.hidden = Boolean(section);
+  if (section) { section(); return; }
   board.innerHTML = {month:monthView,day:timelineView,plans:lessonView}[view]();
   const entries = onDate(selected);
-  agenda.innerHTML = '<div class="asidehead"><h2>'+dateLabel(selected)+'</h2><p>'+entries.length+' scheduled</p></div><div class="agenda-list">'+(entries.map(event => '<button draggable="true" data-id="'+event.id+'" class="entry '+event.type+'"><strong>'+escape(event.title)+'</strong><small>'+event.start+'–'+event.end+' · '+types[event.type]+(event.place?' · '+escape(event.place):'')+'</small></button>').join('') || '<p class="empty">Nothing scheduled for this day.</p>')+'</div><button class="aside-add" data-add>＋ Add Event</button>';
+  const tasks = view==='day' ? renderLessonTasks(entries) : '';
+  agenda.innerHTML = '<div class="asidehead"><h2>'+dateLabel(selected)+'</h2><p>'+entries.length+' scheduled</p></div><div class="agenda-list">'+(entries.map(event => '<button draggable="true" data-id="'+event.id+'" class="entry '+event.type+'"><strong>'+escape(event.title)+'</strong><small>'+event.start+'–'+event.end+' · '+types[event.type]+(event.place?' · '+escape(event.place):'')+'</small></button>').join('') || '<p class="empty">Nothing scheduled for this day.</p>')+'</div>'+tasks+'<button class="aside-add" data-add>＋ Add Event</button>';
 }
 function openEvent(event, start='09:00', type='class') {
   editing = event?.id ?? null;
@@ -138,6 +141,7 @@ document.addEventListener('click', (interaction) => {
   if (cell) { select(cell.dataset.date); return; }
   const timeline = target.closest('.timeline');
   if (timeline) { openEvent(null,clock(slot(timeline,interaction.clientY,0,45))); return; }
+  if (view==='tasks' && target.closest('#add')) { openTask(); return; }
   if (view==='learning' && target.closest('#add')) { openLearning(); return; }
   if (target.closest('#add,[data-add]')) openEvent(null,'09:00',view==='plans' && target.closest('#add')?'plan':'class');
 });
@@ -202,4 +206,3 @@ document.addEventListener('drop', (interaction) => {
   if (save(events.map(item => item.id===event.id ? updated : item),'Event moved')) select(updated.date);
 });
 document.addEventListener('dragend', () => { dragged = null; clearTargets(); });
-render();

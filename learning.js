@@ -101,14 +101,15 @@ board.addEventListener('click', event => {
 });
 
 $('#clear-local').onclick = () => {
-  if (!events.length && !learningRecords.length) {
+  if (!events.length && !learningRecords.length && !hasPersonalData()) {
     message('This planner is already empty.');
     return;
   }
-  if (!confirm('Clear all events and feedback from this browser? This cannot be undone.')) return;
+  if (!confirm('Clear all events, feedback, tasks, and notes from this browser? This cannot be undone.')) return;
   try {
     localStorage.removeItem(key);
     localStorage.removeItem(learningKey);
+    clearPersonalData();
   } catch {
     message('Could not clear the planner. Check your browser storage settings.');
     return;
